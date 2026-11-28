@@ -136,12 +136,10 @@ const Footer = () => {
         </div>
 
       </div>
-
-    {/* BOTTOM BASEBAR */}
-<div className="footer-bottom-copyright-strip ft-fade-item">
-  <p>&copy; 2026 MANIST OFFICIAL. Handcrafted with Absolute Luxury. Powered by Organic Excellence.</p>
-  <p className="made-by-faqeeha">
-    Made with <span className="made-by-heart">♥</span> by <span className="made-by-name">Faqeeha Developer</span>
+<div className="footer-bottom-copyright-strip">
+  <p className="footer-copyright-main">© 2026 MANIST OFFICIAL. Handcrafted with Absolute Luxury.</p>
+  <p className="footer-made-with-love">
+    Made with <span className="footer-heart">♥</span> by <span className="footer-name">Faqeeha Developer</span>
   </p>
 </div>
      
