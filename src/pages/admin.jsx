@@ -21,30 +21,25 @@ function Admin() {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setMsg('Save ho gaya! Abhi preview me hai, database jorne ke baad website pe ayega ✅');
-    console.log(form);
-  };
-
-  const inputStyle = { padding: '12px', border: '1px solid #e5d5c0', borderRadius: '10px', outline: 'none', width: '100%', boxSizing: 'border-box', background: '#fffaf5', fontSize: '14px' };
-  const labelStyle = { fontSize: '12px', fontWeight: 'bold', letterSpacing: '1px', color: '#6b4a2f' };
-
-  // --- 1. LOGIN PAGE ---
-  if (!loggedIn) {
-    return (
-      <div style={{ minHeight: '100vh', background: '#2b1a12', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px', fontFamily: 'serif' }}>
-        <div style={{ width: '100%', maxWidth: '400px', background: '#fffaf5', padding: '35px', borderRadius: '20px', textAlign: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.4)' }}>
-          <div style={{ fontSize: '40px' }}>🕯️</div>
-          <h1 style={{ margin: '5px 0', letterSpacing: '4px', color: '#2b1a12' }}>MANIST</h1>
-          <p style={{ color: '#a67c52', fontSize: '13px', letterSpacing: '1px' }}>HANDCRAFTED & PREMIUM WELLNESS</p>
-          <p style={{ marginTop: '20px', color: '#555' }}>Welcome back, <b>Ammara</b> ✨</p>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Apna password dalo" style={{ ...inputStyle, marginTop: '10px', textAlign: 'center' }} />
-          <button onClick={() => { if (password === ADMIN_PASSWORD) setLoggedIn(true); else alert('Ghalat password Ammara!'); }} style={{ width: '100%', padding: '13px', background: '#2b1a12', color: '#f5d9a8', border: 'none', borderRadius: '10px', marginTop: '15px', cursor: 'pointer', fontWeight: 'bold', letterSpacing: '1px' }}>LOGIN TO MANIST</button>
-        </div>
-      </div>
-    );
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setMsg('Saving... ruko zara...');
+  try {
+    const res = await fetch('/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    });
+    if (res.ok) {
+      setMsg('Ho gaya Faqeeha! Save ho gaya ✅');
+      setForm({ name: '', tagline: '', price: '', image: '', category: 'Candles', description: '' });
+    } else {
+      setMsg('Error aa gaya, phir try karo');
+    }
+  } catch (err) {
+    setMsg('Error: ' + err.message);
   }
+};
 
   // --- 2. ADMIN PAGE ---
   return (
