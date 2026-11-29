@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 function Admin() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [password, setPassword] = useState('');
+  const labelStyle = { display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' };
+const inputStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ccc', marginBottom: '12px' };
   const [form, setForm] = useState({ name: '', tagline: '', price: '', image: '', category: 'Candles', description: '' });
   const [msg, setMsg] = useState('');
 
