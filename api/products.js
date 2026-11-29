@@ -1,6 +1,5 @@
 import { MongoClient, ObjectId } from 'mongodb';
-
-const uri = process.env.MONGODB_URI;
+const uri = process.env.MONGODB_URI || process.env.VITE_MONGODB_URI;
 let cachedClient = null;
 
 async function getClient() {
