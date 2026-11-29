@@ -357,7 +357,7 @@ useEffect(() => {
       id: p._id,
       name: p.name,
       tagline: p.tagline || "",
-      price: p.price ? `Rs. ${p.price}` : "Rs. 0",
+      price: p.price ? ` ${p.price}` : " 0",
       description: p.description || "",
       image: p.image,
       fallbackImage: p.image,
