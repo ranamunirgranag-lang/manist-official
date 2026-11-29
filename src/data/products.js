@@ -1,6 +1,6 @@
 // src/data/products.js
 
-// 🕯️ CANDLES (No prices, keeps universal colors setup)
+// 🕯️ CANDLES - Purane products waise hi rahenge
 export const candlesData = [
   {
     id: 1,
@@ -8,7 +8,7 @@ export const candlesData = [
     tagline: "A Little Glow of Elegance",
     price: "Rs. 499",
     description: "A beautifully sculpted candle with a unique floral-inspired shape and rich ruby-red finish. Perfect for birthdays, romantic surprises, festive celebrations and special occasions. Its artistic design adds a charming touch to any décor.",
-    image: "/candel1.jpeg", 
+    image: "/candel1.jpeg",
     fallbackImage: "/candel1.jpeg"
   },
   {
@@ -31,7 +31,7 @@ export const candlesData = [
   }
 ];
 
-// 🌿 OILS (With long description, premium benefits, and price)
+// 🌿 OILS - Purane products waise hi rahenge
 export const oilsData = [
   {
     id: 1,
@@ -44,7 +44,7 @@ export const oilsData = [
   }
 ];
 
-// 🧴 CREAMS (With long descriptions, benefits, prices, and no color data)
+// 🧴 CREAMS - Purane products waise hi rahenge
 export const creamsData = [
   {
     id: 1,
@@ -71,7 +71,7 @@ export const creamsData = [
     price: "Rs. 2199",
     description: "Specially presented for your skincare collection, Tyba Freckles Cream adds a dedicated touch to your daily beauty-care routine.",
     image: "/dark.new.jpeg",
-    fallbackImage: "/dark-new.jpeg"
+    fallbackImage: "/dark.new.jpeg"
   },
   {
     id: 4,
@@ -82,17 +82,15 @@ export const creamsData = [
     image: "/bridal.new.jpeg",
     fallbackImage: "/bridal-new.jpeg"
   },
-
- {
+  {
     id: 5,
     name: "Hand foot cream jaar",
     tagline: "Beautiful Care from Head to Toe.",
     price: "Rs. 2599",
     description: "Give your hands and feet the care they deserve. Tyba Hand & Foot Cream is a lovely addition to your everyday self-care routine.",
     image: "/rice.new.jpeg",
-    fallbackImage: "/rice-new.jpeg"
+    fallbackImage: "/rice.new.jpeg"
   },
-  
   {
     id: 7,
     name: "Face wash",
@@ -101,7 +99,40 @@ export const creamsData = [
     description: "Start your skincare routine with Tyba Face Wash. Make daily cleansing a refreshing part of your beauty care.",
     image: "/facewash.new.jpeg",
     fallbackImage: "/facewash-new.jpeg"
-  },
-   
-
+  }
 ];
+
+// ===== NAYA HISSA - Database se naye products lana =====
+
+// Database wale product ko website wali shape me badalna
+function mapProduct(p) {
+  return {
+    id: p._id,
+    name: p.name,
+    tagline: p.tagline || "",
+    price: p.price ? `Rs. ${p.price}` : "Rs. 0",
+    description: p.description || "",
+    image: p.image,
+    fallbackImage: p.image,
+    category: p.category
+  };
+}
+
+// Purane + Naye dono ek saath layega
+export async function fetchProductsByCategory(category) {
+  try {
+    const res = await fetch("/api/products");
+    const all = await res.json();
+    const filtered = all.filter(p => p.category && p.category.toLowerCase().includes(category.toLowerCase().slice(0, 4)));
+    const dbProducts = filtered.map(mapProduct);
+
+    if (category === "Candles") return [...candlesData, ...dbProducts];
+    if (category === "Oils") return [...oilsData, ...dbProducts];
+    return [...creamsData, ...dbProducts];
+  } catch (e) {
+    console.log("API failed, sirf purane dikha rahe hain", e);
+    if (category === "Candles") return candlesData;
+    if (category === "Oils") return oilsData;
+    return creamsData;
+  }
+}

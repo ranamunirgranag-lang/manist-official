@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { candlesData, oilsData, creamsData } from '../data/products';
+import { candlesData, oilsData, creamsData, fetchProductsByCategory } from '../data/products';
 import '../style.css/showcase.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -297,7 +297,14 @@ const ProductRow = ({
 // ==========================================
 
 const Showcase = () => {
+const [dbProducts, setDbProducts] = useState([]);
 
+useEffect(() => {
+  fetch("/api/products")
+    .then(r => r.json())
+    .then(d => setDbProducts(d))
+    .catch(() => {});
+}, []);
   const [activeTab, setActiveTab] = useState('candles');
 
   // Cart localStorage se load hoga
@@ -343,15 +350,24 @@ const Showcase = () => {
 
 
   // Active products
-  const getActiveCatalogDataSet = () => {
+ const getActiveCatalogDataSet = () => {
+  const dbFor = (cat) => dbProducts
+    .filter(p => p.category && p.category.toLowerCase().includes(cat))
+    .map(p => ({
+      id: p._id,
+      name: p.name,
+      tagline: p.tagline || "",
+      price: p.price ? `Rs. ${p.price}` : "Rs. 0",
+      description: p.description || "",
+      image: p.image,
+      fallbackImage: p.image,
+      category: p.category
+    }));
 
-    if (activeTab === 'oils') return oilsData;
-
-    if (activeTab === 'creams') return creamsData;
-
-    return candlesData;
-  };
-
+  if (activeTab === 'oils') return [...oilsData, ...dbFor('oil')];
+  if (activeTab === 'creams') return [...creamsData, ...dbFor('cream')];
+  return [...candlesData, ...dbFor('cand')];
+};
 
   // Unique product ID
   const getProductKey = (item, category) => {
