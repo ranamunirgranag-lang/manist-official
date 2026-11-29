@@ -1,108 +1,72 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-function Admin() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [password, setPassword] = useState('');
-  const labelStyle = { display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' };
-const inputStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ccc', marginBottom: '12px' };
+export default function Admin() {
   const [form, setForm] = useState({ name: '', tagline: '', price: '', image: '', category: 'Candles', description: '' });
+  const [products, setProducts] = useState([]);
   const [msg, setMsg] = useState('');
 
-  const ADMIN_PASSWORD = 'ammara07@';
-
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const load = async () => {
+    const res = await fetch('/api/products');
+    if (res.ok) setProducts(await res.json());
   };
+  useEffect(() => { load(); }, []);
 
-  const handleImage = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setForm({ ...form, image: reader.result });
-      reader.readAsDataURL(file);
-    }
-  };
-
- const handleSubmit = async (e) => {
-  e.preventDefault();
-  setMsg('Saving... ruko zara...');
-  try {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMsg('Saving... ruko zara...');
     const res = await fetch('/api/products', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form)
     });
+    const data = await res.json();
     if (res.ok) {
-      setMsg('Ho gaya Faqeeha! Save ho gaya ✅');
+      setMsg('Ho gaya! Save ho gaya ✅');
       setForm({ name: '', tagline: '', price: '', image: '', category: 'Candles', description: '' });
+      load();
     } else {
-      setMsg('Error aa gaya, phir try karo');
+      setMsg('Error: ' + (data.error || 'phir try karo'));
     }
-  } catch (err) {
-    setMsg('Error: ' + err.message);
-  }
-};
+  };
 
-  // --- 2. ADMIN PAGE ---
+  const del = async (id) => {
+    if (!confirm('Pakka delete karna hai?')) return;
+    await fetch(`/api/products?id=${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const labelStyle = { display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' };
+  const inputStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ccc', marginBottom: '12px', boxSizing: 'border-box' };
+
   return (
-    <div style={{ minHeight: '100vh', background: '#2b1a12', padding: '20px', fontFamily: 'sans-serif' }}>
-      <div style={{ maxWidth: '950px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', color: 'white', marginBottom: '20px' }}>
-          <h2 style={{ fontFamily: 'serif', fontSize: '28px', margin: '0' }}>Welcome Ammara ✨</h2>
-          <p style={{ color: '#d4b896', fontSize: '13px' }}>Aaj kya naya add karna hai?</p>
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '15px' }}>
-            <span style={{ background: '#f5d9a8', color: '#2b1a12', padding: '8px 18px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>🕯️ CANDLES</span>
-            <span style={{ border: '1px solid #8a6a4a', color: 'white', padding: '8px 18px', borderRadius: '20px', fontSize: '12px' }}>OILS</span>
-            <span style={{ border: '1px solid #8a6a4a', color: 'white', padding: '8px 18px', borderRadius: '20px', fontSize: '12px' }}>CREAMS</span>
-          </div>
+    <div style={{ maxWidth: '600px', margin: '30px auto', padding: '20px', background: '#fff', borderRadius: '12px' }}>
+      <h2>Add Product</h2>
+      <form onSubmit={handleSubmit}>
+        <label style={labelStyle}>NAME</label>
+        <input style={inputStyle} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required />
+        <label style={labelStyle}>TAG LINE</label>
+        <input style={inputStyle} value={form.tagline} onChange={e => setForm({ ...form, tagline: e.target.value })} />
+        <label style={labelStyle}>PRICE</label>
+        <input style={inputStyle} value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} required />
+        <label style={labelStyle}>CATEGORY</label>
+        <select style={inputStyle} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
+          <option>Candles</option><option>Oils</option><option>Perfumes</option><option>Other</option>
+        </select>
+        <label style={labelStyle}>IMAGE - LINK</label>
+        <input style={inputStyle} value={form.image} onChange={e => setForm({ ...form, image: e.target.value })} placeholder="image ka link" />
+        <label style={labelStyle}>DESCRIPTION</label>
+        <textarea style={inputStyle} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+        <button style={{ width: '100%', padding: '12px', background: '#3b2314', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>+ ADD PRODUCT</button>
+      </form>
+      <p style={{ textAlign: 'center', color: 'green' }}>{msg}</p>
+
+      <h3 style={{ marginTop: '30px' }}>Mere Products ({products.length})</h3>
+      {products.map(p => (
+        <div key={p._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid #eee', padding: '10px', borderRadius: '8px', marginBottom: '8px' }}>
+          <div><b>{p.name}</b> - Rs {p.price} <br /><small>{p.category}</small></div>
+          <button onClick={() => del(p._id)} style={{ background: 'red', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer' }}>Delete</button>
         </div>
-
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-          {/* FORM */}
-          <form onSubmit={handleSubmit} style={{ flex: 1, minWidth: '300px', background: 'white', padding: '22px', borderRadius: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <span style={labelStyle}>PRODUCT NAME</span>
-            <input name="name" value={form.name} onChange={handleChange} placeholder="Ruby Bloom Candle" required style={inputStyle} />
-            
-            <span style={labelStyle}>TAG LINE</span>
-            <input name="tagline" value={form.tagline} onChange={handleChange} placeholder="A little glow of elegance" style={inputStyle} />
-
-            <span style={labelStyle}>PRICE</span>
-            <input name="price" type="number" value={form.price} onChange={handleChange} placeholder="499" required style={inputStyle} />
-
-            <span style={labelStyle}>CATEGORY</span>
-            <select name="category" value={form.category} onChange={handleChange} style={inputStyle}>
-              <option>Candles</option>
-              <option>Oils</option>
-              <option>Creams</option>
-            </select>
-
-            <span style={labelStyle}>IMAGE - MOBILE SE UPLOAD KARO</span>
-            <input type="file" accept="image/*" onChange={handleImage} style={{ padding: '10px', border: '1px dashed #d4b896', borderRadius: '10px', background: '#fffaf5' }} />
-
-            <span style={labelStyle}>DESCRIPTION</span>
-            <textarea name="description" value={form.description} onChange={handleChange} placeholder="Is candle ki khasiyat likho..." rows="3" style={{ ...inputStyle, resize: 'none' }} />
-
-            <button style={{ padding: '14px', background: '#2b1a12', color: '#f5d9a8', border: 'none', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', letterSpacing: '1px' }}>+ ADD PRODUCT</button>
-            <p style={{ color: 'green', textAlign: 'center', fontSize: '13px' }}>{msg}</p>
-          </form>
-
-          {/* PREVIEW - JAISA WEBSITE PE DIKHEGA */}
-          <div style={{ flex: 1, minWidth: '280px' }}>
-            <p style={{ textAlign: 'center', color: '#d4b896', fontSize: '12px', letterSpacing: '1px' }}>LIVE PREVIEW</p>
-            <div style={{ background: '#3a241a', borderRadius: '18px', overflow: 'hidden', color: 'white' }}>
-              {form.image ? <img src={form.image} style={{ width: '100%', height: '300px', objectFit: 'cover' }} /> : <div style={{ height: '300px', background: '#4a2f22', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a68a6a' }}>Image yahan ayegi</div>}
-              <div style={{ padding: '20px' }}>
-                <p style={{ color: '#f5d9a8', fontSize: '11px', letterSpacing: '2px', margin: 0 }}>{form.tagline?.toUpperCase() || 'A LITTLE GLOW OF ELEGANCE'}</p>
-                <h3 style={{ fontFamily: 'serif', fontSize: '24px', margin: '8px 0' }}>{form.name || 'Product Name'}</h3>
-                <p style={{ color: '#f5d9a8', fontWeight: 'bold' }}>Rs. {form.price || '0'} &nbsp; <span style={{ fontSize: '11px', background: '#f5d9a8', color: '#2b1a12', padding: '3px 8px', borderRadius: '10px' }}>{form.category}</span></p>
-                <p style={{ fontSize: '13px', lineHeight: '1.6', color: '#e8d5c0' }}>{form.description || 'Description yahan ayegi...'}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
-
-export default Admin;
