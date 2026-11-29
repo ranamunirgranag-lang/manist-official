@@ -28,14 +28,32 @@ export default function Admin() {
     }
   };
 
-  const handleImage = (e) => {
+   const handleImage = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setForm({ ...form, image: reader.result });
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxSize = 1200; // photo ko 800px tak chhota kar denge
+        let width = img.width;
+        let height = img.height;
+        if (width > maxSize) {
+          height = (height * maxSize) / width;
+          width = maxSize;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        // Quality 0.7 kar di, size 90% kam ho jayega
+        setForm({ ...form, image: canvas.toDataURL('image/jpeg', 0.85) });
+      };
+      img.src = event.target.result;
+    };
     reader.readAsDataURL(file);
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMsg('Saving... Please wait...');
